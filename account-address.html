@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account Address</title>
+  <link rel="stylesheet" href="css/styles.css">
+
+  <style>
+    .form-wrapper {
+      max-width: 600px;
+      margin: 60px auto;
+      padding: 30px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      background: #fafafa;
+    }
+
+    .form-wrapper h2 {
+      text-align: center;
+      color: #b20000;
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      background: #b20000;
+      color: white;
+      padding: 12px;
+      font-size: 18px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #8f0000;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-wrapper">
+    <h2>Account Shipping Information</h2>
+
+    <div class="form-group">
+      <label>First Name</label>
+      <input id="firstName" type="text" placeholder="Enter your first name">
+    </div>
+
+    <div class="form-group">
+      <label>Last Name</label>
+      <input id="lastName" type="text" placeholder="Enter your last name">
+    </div>
+
+    <div class="form-group">
+      <label>Shipping Address</label>
+      <input id="shippingAddress" type="text" placeholder="Enter your shipping address">
+    </div>
+
+    <button onclick="saveAddress()">Save Address</button>
+  </div>
+
+
+  <script>
+    function saveAddress() {
+      const first = document.getElementById("firstName").value.trim();
+      const last = document.getElementById("lastName").value.trim();
+      const address = document.getElementById("shippingAddress").value.trim();
+
+      if (!first || !last || !address) {
+        alert("Please complete all fields.");
+        return;
+      }
+
+      // Save the full formatted address
+      const fullAddress = `${first} ${last} – ${address}`;
+      localStorage.setItem("userAddress", fullAddress);
+
+      // Redirect home
+      window.location.href = "index.html";
+    }
+  </script>
+
+</body>
+</html>

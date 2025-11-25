@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wayne Pipe & Supply</title>
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Google Login + AI Chat Inline Styles -->
+  <style>
+    /* Google-style login modal */
+    .g-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .g-modal-overlay.show { display: flex; }
+
+    .g-modal {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      padding: 24px 32px 28px;
+      font-family: Arial, sans-serif;
+    }
+
+    .g-logo { font-size: 26px; font-weight: 600; margin-bottom: 16px; }
+    .g-logo span:nth-child(1) { color: #4285F4; }
+    .g-logo span:nth-child(2) { color: #DB4437; }
+    .g-logo span:nth-child(3) { color: #F4B400; }
+    .g-logo span:nth-child(4) { color: #4285F4; }
+    .g-logo span:nth-child(5) { color: #0F9D58; }
+    .g-logo span:nth-child(6) { color: #DB4437; }
+
+    .g-title { font-size: 20px; margin-bottom: 4px; }
+    .g-subtitle { font-size: 14px; color: #5f6368; margin-bottom: 20px; }
+
+    .g-field-label { font-size: 13px; margin-bottom: 6px; }
+    .g-input {
+      width: 100%; padding: 10px; font-size: 14px;
+      border-radius: 4px; border: 1px solid #dadce0;
+      outline: none; box-sizing: border-box;
+    }
+    .g-input:focus { border-color: #1a73e8; box-shadow: 0 0 0 1px #1a73e8; }
+
+    .g-email-text { font-size: 14px; color: #202124; margin-bottom: 18px; }
+
+    .g-actions { display: flex; justify-content: flex-end; margin-top: 24px; gap: 12px; }
+    .g-btn {
+      border-radius: 4px; border: none;
+      padding: 8px 20px; font-size: 14px;
+      cursor: pointer; font-weight: 600;
+    }
+    .g-btn-text { background: transparent; color: #1a73e8; }
+    .g-btn-primary { background: #1a73e8; color: #ffffff; }
+    .g-btn-primary:hover { background: #1664cb; }
+
+    /* AI Chat */
+    .ai-chat-launcher {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #b20000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 9000;
+    }
+    .ai-chat-launcher img {
+      width: 70%;
+      height: 70%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .ai-chat-panel {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 360px;
+      height: 460px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(110%);
+      transition: transform 0.28s ease-out;
+      z-index: 9500;
+    }
+    .ai-chat-panel.open { transform: translateX(0); }
+
+    .ai-chat-header {
+      background: #b20000;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .ai-chat-close {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .ai-chat-body {
+      flex: 1;
+      background: #f5f5f5;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    .ai-message { margin-bottom: 10px; max-width: 85%; }
+    .ai-message-bot .ai-message-text {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 14px;
+      padding: 8px 11px;
+      font-size: 14px;
+      color: #222;
+      display: inline-block;
+    }
+    .ai-message-user { text-align: right; }
+    .ai-message-user .ai-message-text {
+      background: #b20000;
+      color: #fff;
+      border-radius: 14px;
+      padding: 8px 11px;
+      font-size: 14px;
+      display: inline-block;
+    }
+
+    .ai-chat-input-row {
+      display: flex;
+      padding: 8px;
+      background: #fff;
+      border-top: 1px solid #ddd;
+    }
+    .ai-chat-input-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 20px;
+      outline: none;
+    }
+    .ai-chat-input-row button {
+      margin-left: 8px;
+      padding: 8px 14px;
+      background: #b20000;
+      border: none;
+      border-radius: 20px;
+      color: white;
+      cursor: pointer;
+    }
+    .ai-chat-input-row button:hover { background: #8f0000; }
+
+    @media (max-width: 600px) {
+      .ai-chat-panel {
+        right: 10px;
+        left: 10px;
+        width: auto;
+        height: 60vh;
+      }
+      .ai-chat-launcher {
+        bottom: 16px;
+        right: 16px;
+        width: 52px;
+        height: 52px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOP BAR -->
+  <div class="top-info-bar">
+    <span class="top-phone">(800) 555-0123</span>
+
+    <div class="top-links">
+      <a id="accountLink" href="account-address.html">My Account Address</a>
+      <span class="divider">|</span>
+      <a href="#">Quick Order</a>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <img src="assets/images/logo.png" class="logo" alt="Wayne Pipe Logo">
+      </div>
+
+      <div class="header-search">
+        <input type="text" class="search-box-header" placeholder="Keyword, Product ID, Brand">
+      </div>
+
+      <div class="right-links">
+        <a href="#" id="loginTrigger">LOG IN</a>
+        <a href="#" id="logoutLink" style="display:none;">LOG OUT</a>
+        <span class="divider-header">|</span>
+        <a href="#">REQUEST</a>
+        <span class="divider-header">|</span>
+        <a href="#">MY CART</a>
+      </div>
+
+      <!-- Mobile hamburger -->
+      <button id="mobileMenuToggle" class="mobile-menu-btn" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="main-nav">
+
+      <div class="nav-item dropdown">
+        <a class="nav-link" href="#">Industrial</a>
+        <div class="dropdown-menu">
+          <div class="dropdown-item has-submenu">
+            <span>Products ▸</span>
+            <div class="submenu">
+              <a href="#">Tools and Materials Handling</a>
+              <a href="#">Gauges</a>
+              <a href="#">Heating Equipment</a>
+              <a href="#">Pipe & Tubing</a>
+              <a href="#">Pumps</a>
+              <a href="#">Strainers</a>
+              <a href="#">Plumbing</a>
+              <a href="#">Fittings, Flanges & Hangers</a>
+              <a href="#">Valves</a>
+            </div>
+          </div>
+          <a class="dropdown-item" href="#">Customer Service</a>
+          <a class="dropdown-item" href="#">Vendors</a>
+          <a class="dropdown-item" href="#">Delivery</a>
+        </div>
+      </div>
+
+      <a class="nav-link" href="https://waynepipe.com/residential/">Residential</a>
+      <a class="nav-link" href="https://waynepipe.com/Careers/">Careers</a>
+      <a class="nav-link" href="https://waynepipe.com/locations/">Locations</a>
+
+      <div class="nav-item dropdown">
+        <a class="nav-link" href="#">Resources</a>
+        <div class="dropdown-menu">
+          <a class="dropdown-item" href="#">About Wayne Pipe & Supply</a>
+          <a class="dropdown-item" href="#">Contact Us</a>
+          <a class="dropdown-item" href="#">News and Events</a>
+          <a class="dropdown-item" href="#">Return Policy</a>
+        </div>
+      </div>
+
+    </nav>
+  </header>
+
+  <!-- SLIDESHOW -->
+  <div class="slideshow-container">
+    <div class="slide fade"><img src="assets/images/slide1.png" alt=""></div>
+    <div class="slide fade"><img src="assets/images/slide2.jpg" alt=""></div>
+    <div class="slide fade"><img src="assets/images/slide3.jpg" alt=""></div>
+    <div class="slide fade"><img src="assets/images/slide4.jpg" alt=""></div>
+    <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+    <a class="next" onclick="plusSlides(1)">&#10095;</a>
+  </div>
+
+  <div class="slideshow-dots">
+    <span class="dot" onclick="currentSlide(1)"></span>
+    <span class="dot" onclick="currentSlide(2)"></span>
+    <span class="dot" onclick="currentSlide(3)"></span>
+    <span class="dot" onclick="currentSlide(4)"></span>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero"></section>
+
+  <!-- CATEGORIES -->
+  <section class="categories">
+    <h2 class="category-title">SHOP BY CATEGORIES</h2>
+
+    <div class="top-row">
+      <a class="card" href="https://waynepipe.com/industrial-commercial/products/heating-equipment/">
+        <img src="assets/images/hvac.jpg" alt="HVAC"><h3>HVAC</h3>
+      </a>
+
+      <a class="card" href="https://waynepipe.com/industrial-commercial/products/plumbing/">
+        <img src="assets/images/plumbing.jpg" alt="Plumbing"><h3>Plumbing</h3>
+      </a>
+
+      <a class="card" href="https://waynepipe.com/industrial-commercial/products/tools-and-materials-handling/">
+        <img src="assets/images/tools.jpg" alt="Tools"><h3>Tools</h3>
+      </a>
+    </div>
+
+    <div class="bottom-row">
+      <a class="card" href="https://waynepipe.com/industrial-commercial/products/fittings-flanges-hangers/">
+        <img src="assets/images/supplies.jpg" alt="Supplies"><h3>Supplies</h3>
+      </a>
+
+      <a class="card" href="https://waynepipe.com/industrial-commercial/products/pumps/">
+        <img src="assets/images/industrial.jpg" alt="Wells & Pumps"><h3>Wells & Pumps</h3>
+      </a>
+    </div>
+
+    <div class="shop-now-wrapper">
+      <a class="shop-now-btn" href="#">Shop Now</a>
+    </div>
+  </section>
+
+  <!-- RESIDENTIAL / INDUSTRIAL -->
+  <section class="res-ind-section">
+    <div class="res-ind-container">
+
+      <div class="res-ind-box">
+        <img class="res-ind-img" src="assets/images/kitchen-bath.png" alt="">
+        <div class="res-ind-text">
+          <h3>Inspiration For Your Home</h3>
+          <p>Browse our large inventory...</p>
+          <a class="res-ind-btn" href="#">View residential</a>
+        </div>
+      </div>
+
+      <div class="res-ind-box">
+        <img class="res-ind-img" src="assets/images/logo.png" alt="">
+        <div class="res-ind-text">
+          <h3>For Industrial/Commercial</h3>
+          <p>Our large inventory of PVF, pumps and accessories...</p>
+          <a class="res-ind-btn" href="https://waynepipe.com/industrial-commercial">
+            View industrial/commercial
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CURVED FOOTER -->
+  <section class="curved-footer">
+    <svg class="footer-curve" viewBox="0 0 1440 200" preserveAspectRatio="none">
+      <path d="M0,80 C400,140 1040,0 1440,70 L1440,0 L0,0 Z" fill="#b20000"></path>
+      <path d="M0,105 C400,165 1040,25 1440,95" stroke="#fff" stroke-width="8" fill="none"></path>
+      <path d="M0,125 C400,185 1040,45 1440,115" stroke="#d9d9d9" stroke-width="6" fill="none"></path>
+    </svg>
+
+    <footer>
+      <div class="footer-content">
+        <div class="col">
+          <h4>Industrial</h4>
+          <ul>
+            <li>Products</li>
+            <li>Tools and Materials Handling</li>
+            <li>Gauges</li>
+            <li>Heating Equipment</li>
+            <li>Pipe & Tubing</li>
+            <li>Pumps</li>
+          </ul>
+        </div>
+
+        <div class="col">
+          <ul>
+            <li>Strainers</li>
+            <li>Plumbing</li>
+            <li>Fittings, Flanges & Hangers</li>
+            <li>Valves</li>
+            <li>Customer Service</li>
+            <li>Vendors</li>
+            <li>Delivery</li>
+          </ul>
+        </div>
+
+        <div class="col">
+          <h4>Residential</h4>
+          <ul>
+            <li>Careers</li>
+            <li>Locations</li>
+            <li>Resources</li>
+            <li>About Wayne Pipe & Supply</li>
+            <li>Contact Us</li>
+            <li>News and Events</li>
+          </ul>
+        </div>
+
+        <div class="col">
+          <h4>Wayne Pipe & Supply, Inc.</h4>
+          <p>6040 Innovation Blvd, Fort Wayne, IN 46818</p>
+          <p>Phone: (260) 423-9577</p>
+          <p>Developed by <a href="#">Reusser Design, LLC</a></p>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- WAYNEPIPE AI CHAT -->
+  <div id="aiChatLauncher" class="ai-chat-launcher">
+    <img src="assets/images/logo.png" alt="Chat with WaynePipe AI">
+  </div>
+
+  <div id="aiChatPanel" class="ai-chat-panel">
+    <div class="ai-chat-header">
+      <span>WaynePipe AI</span>
+      <button id="aiChatClose" class="ai-chat-close">&times;</button>
+    </div>
+
+    <div id="aiChatBody" class="ai-chat-body">
+      <div class="ai-message ai-message-bot">
+        <div class="ai-message-text">
+          Hello! I’m WaynePipe AI. How can I help you today?
+          You can ask me about stock levels, pumps, HVAC, plumbing, tools, fittings, and more.
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-chat-input-row">
+      <input id="aiChatInput" type="text" placeholder="Ask WaynePipe AI a question...">
+      <button id="aiChatSend">Send</button>
+    </div>
+  </div>
+
+  <!-- GOOGLE LOGIN MODAL -->
+  <div id="loginModalOverlay" class="g-modal-overlay">
+    <div class="g-modal" onclick="event.stopPropagation()">
+
+      <div class="g-logo">
+        <span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>
+      </div>
+
+      <div class="g-title">Sign in</div>
+      <div class="g-subtitle">to continue to Wayne Pipe & Supply</div>
+
+      <!-- STEP 1 -->
+      <div id="g-step1">
+        <div class="g-field-label">Email or phone</div>
+        <input id="g-email" class="g-input" type="email" placeholder="you@example.com">
+
+        <div class="g-actions">
+          <button class="g-btn g-btn-text" id="g-cancel-1">Cancel</button>
+          <button class="g-btn g-btn-primary" id="g-next-1">Next</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="g-step2" style="display:none;">
+        <div id="g-display-email" class="g-email-text"></div>
+
+        <div class="g-field-label">Enter your password</div>
+        <input id="g-password" class="g-input" type="password" placeholder="Password">
+
+        <div class="g-actions">
+          <button class="g-btn g-btn-text" id="g-back">Back</button>
+          <button class="g-btn g-btn-primary" id="g-next-2">Next</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script>
+    /* Slideshow Logic */
+    let slideIndex = 1;
+    let autoSlideTimeout = null;
+    function showSlides(n) {
+      const slides = document.getElementsByClassName("slide");
+      const dots = document.getElementsByClassName("dot");
+
+      if (n > slides.length) slideIndex = 1;
+      if (n < 1) slideIndex = slides.length;
+
+      for (let slide of slides) slide.style.display = "none";
+      for (let dot of dots) dot.className = dot.className.replace(" active", "");
+
+      slides[slideIndex - 1].style.display = "block";
+      dots[slideIndex - 1].className += " active";
+    }
+    function plusSlides(n) { showSlides(slideIndex += n); resetAutoSlide(); }
+    function currentSlide(n) { showSlides(slideIndex = n); resetAutoSlide(); }
+    function autoSlides() { showSlides(++slideIndex); autoSlideTimeout = setTimeout(autoSlides, 4000); }
+    function resetAutoSlide() { clearTimeout(autoSlideTimeout); autoSlideTimeout = setTimeout(autoSlides, 4000); }
+
+    /* AI KEYWORD RESPONSE SYSTEM */
+    function getAIResponse(message) {
+      const m = message.toLowerCase();
+      const rand = () => Math.floor(Math.random() * 500) + 20;
+
+      if (m.includes("stock") || m.includes("inventory")) return `Most product categories are above ${rand()} units right now. What specific product are you checking?`;
+      if (m.includes("pump")) return `Pumps are well-stocked with around ${rand()} units available.`;
+      if (m.includes("hvac")) return `HVAC equipment inventory is strong at approximately ${rand()} units.`;
+      if (m.includes("plumbing")) return `Plumbing stock is currently above ${rand()} pieces.`;
+      if (m.includes("tools")) return `Tools and materials handling inventory is about ${rand()} units.`;
+      if (m.includes("fittings") || m.includes("flanges") || m.includes("hangers")) return `These categories sit around ${rand()} units in inventory.`;
+      if (m.includes("pipe") || m.includes("tubing")) return `Pipe & tubing levels are near ${rand()} pieces.`;
+      if (m.includes("valve")) return `Valves are stocked at around ${rand()} units.`;
+      if (m.includes("gauge")) return `Gauges inventory is at roughly ${rand()} units.`;
+      if (m.includes("strainer")) return `Strainers currently show about ${rand()} units in stock.`;
+
+      return "I can help with questions about stock levels, pumps, HVAC, plumbing, tools, and more!";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      showSlides(slideIndex);
+      autoSlides();
+
+      /* Stored Address Display */
+      const savedAddress = localStorage.getItem("userAddress");
+      if (savedAddress) document.getElementById("accountLink").textContent = savedAddress;
+
+      /* LOGIN SYSTEM */
+      const overlay = document.getElementById("loginModalOverlay");
+      const loginTrigger = document.getElementById("loginTrigger");
+      const logoutLink = document.getElementById("logoutLink");
+
+      const step1 = document.getElementById("g-step1");
+      const step2 = document.getElementById("g-step2");
+      const emailInput = document.getElementById("g-email");
+      const passInput = document.getElementById("g-password");
+      const displayEmail = document.getElementById("g-display-email");
+
+      const next1 = document.getElementById("g-next-1");
+      const next2 = document.getElementById("g-next-2");
+      const cancel1 = document.getElementById("g-cancel-1");
+      const backBtn = document.getElementById("g-back");
+
+      loginTrigger.addEventListener("click", (e) => {
+        e.preventDefault();
+        overlay.classList.add("show");
+        step1.style.display = "block";
+        step2.style.display = "none";
+        emailInput.value = "";
+        passInput.value = "";
+      });
+
+      overlay.addEventListener("click", () => overlay.classList.remove("show"));
+
+      cancel1.addEventListener("click", () => overlay.classList.remove("show"));
+
+      next1.addEventListener("click", () => {
+        const email = emailInput.value.trim();
+        if (!email) return alert("Enter your email.");
+        displayEmail.textContent = email;
+        step1.style.display = "none";
+        step2.style.display = "block";
+      });
+
+      backBtn.addEventListener("click", () => {
+        step2.style.display = "none";
+        step1.style.display = "block";
+      });
+
+      next2.addEventListener("click", () => {
+        const email = emailInput.value.trim();
+        const pass = passInput.value.trim();
+        if (!pass) return alert("Enter password.");
+
+        localStorage.setItem("userLoginEmail", email);
+        logoutLink.style.display = "inline-block";
+        overlay.classList.remove("show");
+      });
+
+      logoutLink.addEventListener("click", () => {
+        localStorage.removeItem("userLoginEmail");
+        logoutLink.style.display = "none";
+      });
+
+      /* MOBILE NAV TOGGLE */
+      const mobileToggle = document.getElementById("mobileMenuToggle");
+      if (mobileToggle) {
+        mobileToggle.addEventListener("click", () => {
+          document.body.classList.toggle("nav-open");
+        });
+      }
+
+      /* AI CHAT SYSTEM */
+      const launcher = document.getElementById("aiChatLauncher");
+      const panel = document.getElementById("aiChatPanel");
+      const closeBtn = document.getElementById("aiChatClose");
+      const chatBody = document.getElementById("aiChatBody");
+      const chatInput = document.getElementById("aiChatInput");
+      const chatSend = document.getElementById("aiChatSend");
+
+      launcher.addEventListener("click", () => {
+        panel.classList.add("open");
+        chatInput.focus();
+      });
+
+      closeBtn.addEventListener("click", () => panel.classList.remove("open"));
+
+      function addMessage(text, from) {
+        const msg = document.createElement("div");
+        msg.className = "ai-message " + (from === "user" ? "ai-message-user" : "ai-message-bot");
+
+        const bubble = document.createElement("div");
+        bubble.className = "ai-message-text";
+        bubble.textContent = text;
+
+        msg.appendChild(bubble);
+        chatBody.appendChild(msg);
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+
+      function sendMessage() {
+        const text = chatInput.value.trim();
+        if (!text) return;
+        addMessage(text, "user");
+        chatInput.value = "";
+
+        setTimeout(() => {
+          addMessage(getAIResponse(text), "bot");
+        }, 500);
+      }
+
+      chatSend.addEventListener("click", sendMessage);
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendMessage();
+      });
+    });
+  </script>
+
+</body>
+</html>
